@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a4a">
+<meta name="robots" content="noindex,nofollow">
+<title>ForeFront · Delegation Tracker</title>
+<style>
+:root{--navy:#0f2a4a;--navy2:#1b3d66;--bg:#f3f5f8;--card:#fff;--ink:#16202c;--mute:#667385;--line:#e3e7ee;
+--ok:#16a34a;--okbg:#e7f7ec;--late:#d97706;--latebg:#fdf3e2;--bad:#dc2626;--badbg:#fdecec;--wa:#1faa59;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--navy),var(--navy2))}
+.lcard{background:#fff;border-radius:20px;padding:28px 22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lcard h1{margin:0 0 2px;font-size:22px}.lcard p{margin:0 0 20px;color:var(--mute);font-size:14px}
+.field{display:block;margin-bottom:12px}.field span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc;font-size:16px}
+.field input:focus{outline:2px solid var(--navy2);border-color:transparent}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:4px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600}
+.btn.full{width:100%}.btn.ghost{background:#eef1f6;color:var(--ink)}.btn.sm{padding:8px 12px;font-size:14px}.btn.danger{background:var(--badbg);color:var(--bad)}
+.btn:disabled{opacity:.6}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand{flex:1;min-width:0}.brand b{display:block;font-size:16px}.brand small{opacity:.75;font-size:12px}
+.hbtn{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.9;padding:6px 0 8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#9aa7b8}.dot.ok{background:#4ade80}.dot.busy{background:#fbbf24}.dot.err{background:#f87171}
+nav{display:flex;gap:4px}
+nav button{flex:1;color:#c9d5e6;padding:10px 4px 11px;font-size:14px;font-weight:600;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:#fff}
+main{padding:14px 14px calc(30px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,32,52,.06)}
+/* segmented */
+.seg{display:flex;background:#e4e8ef;border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute);line-height:1.2}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg small{display:block;font-weight:500;font-size:11px;opacity:.8}
+/* summary */
+.sum{display:flex;align-items:center;gap:14px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.5px}.big span{font-size:16px;color:var(--mute);font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#eef1f6;color:var(--mute)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.late{background:var(--latebg);color:var(--late)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.bar{height:8px;border-radius:99px;background:#eef1f6;overflow:hidden;display:flex;margin-top:12px}
+.bar i{display:block;height:100%}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* team + rows */
+.thead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 8px}
+.thead b{font-size:16px}.thead small{color:var(--mute);font-size:12px}
+.tcount{font-size:13px;font-weight:700;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.who{flex:1;min-width:0}.who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--mute);font-size:12px}
+.st{display:flex;gap:4px}
+.st button{width:38px;height:36px;border-radius:9px;background:#eef1f6;font-weight:700;font-size:13px;color:var(--mute)}
+.st button.p.on{background:var(--ok);color:#fff}.st button.l.on{background:var(--late);color:#fff}.st button.a.on{background:var(--bad);color:#fff}
+.badge{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#eef1f6;color:var(--mute);white-space:nowrap}
+.badge.p{background:var(--okbg);color:var(--ok)}.badge.l{background:var(--latebg);color:var(--late)}.badge.a{background:var(--badbg);color:var(--bad)}
+.wa,.call{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;text-decoration:none}
+.wa{background:var(--wa);color:#fff}.call{background:#eef1f6;color:var(--navy)}
+.contact{display:flex;gap:6px}
+/* teams tab */
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.stage{padding:7px 11px;border-radius:9px;background:#eef1f6;font-size:13px;font-weight:600;color:var(--mute)}
+.stage.on{background:var(--navy);color:#fff}
+.mini{display:flex;gap:8px;margin-top:8px}
+.mini div{flex:1;background:#f6f8fb;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute)}
+.mini b{display:block;font-size:17px;color:var(--ink)}
+.inp{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfc;font-size:15px}
+textarea.inp{min-height:70px;resize:vertical}
+.members{font-size:13px;color:var(--mute);margin-top:6px}
+/* feed */
+.post{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.post:first-child{border-top:0}
+.post time{font-size:12px;font-weight:700;color:var(--navy2);min-width:44px;padding-top:2px}
+.post div{flex:1;white-space:pre-wrap;word-break:break-word}.post small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.x{color:var(--mute);font-size:18px;padding:0 4px}
+.empty{color:var(--mute);text-align:center;padding:18px 6px;font-size:14px}
+h3{margin:0 0 8px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#dlg{position:fixed;inset:0;background:rgba(10,20,35,.45);display:grid;place-items:center;z-index:30;padding:20px}.dbox{background:#fff;border-radius:16px;padding:18px;max-width:340px;width:100%}.dbox p{margin:0 0 6px;font-size:15px}
+.banner{background:#fff7e6;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lcard" id="lform" autocomplete="on">
+    <h1>ForeFront · Frères Maristes</h1>
+    <p>Delegation tracker for advisors</p>
+    <label class="field"><span>Username</span><input id="lu" autocapitalize="none" autocorrect="off" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input id="lp" type="password" autocomplete="current-password" required></label>
+    <label class="chk"><input type="checkbox" id="lr" checked> Stay signed in on this phone</label>
+    <button class="btn full" id="lbtn">Sign in</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="hrow">
+      <div class="brand"><b>ForeFront · Delegation</b><small id="hello"></small></div>
+      <button class="hbtn" id="refresh" title="Refresh" aria-label="Refresh">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="hbtn" id="logout" title="Sign out" aria-label="Sign out">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></button>
+    </div>
+    <div class="status"><span class="dot" id="sdot"></span><span id="stext">Loading…</span></div>
+    <nav id="nav">
+      <button data-tab="att" class="on">Attendance</button>
+      <button data-tab="teams">Teams</button>
+      <button data-tab="feed">Updates</button>
+      <button data-tab="set" class="admin-only">Settings</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+<div id="dlg" class="hidden"><div class="dbox"><p id="dmsg"></p><div class="actions" style="justify-content:flex-end"><button class="btn sm ghost" id="dno">Cancel</button><button class="btn sm" id="dyes">Yes</button></div></div></div>
+
+<script>const CFG={"iter": 310000, "users": {"jpeghnatios": {"role": "admin", "name": "Jean-Paul", "salt": "TKHhKxBJ4VwKiBC4Wzvu0g==", "iv": "MFjo+pQRBE2PRzhx", "wk": "4bOteeYkwCgI5Whg+P/jn3Qc7VD3ecGWtYWvW8TXvtPklftsQvf7WlweQeHk/dqs"}, "rayanalaam": {"role": "viewer", "name": "Rayan", "salt": "t8DCTRAm/BtZ3WyY8tcVnw==", "iv": "VUKCfvBoRz9fvjY5", "wk": "TTxie6RhPIQlfZErNlG6zDC2EJ6Ma8tcBxr8xAWADz0lYBFTI+XfPj83PIkQY6qO"}}, "roster": {"iv": "tgDx0x+Jd3Q1efeQ", "ct": "gEXtBEE4pAmwxQyu8TACj0+d6dbI/JiMxHt860FIxO17XcHWCXEJ3Zu7aCTvC/7TpJ5Y+LXYuHpbzfm5qrToAmNsLCEHPA+AioonxLDRpxdwox2TEdO1C4pk/+Z5UExDyU/HpwSDIjRWnCg634r4pDK+Z34wo6KLWTcHXHcb7fCvxIoG0mw/p7LQu5shV4kf+3wRlmqvTjMv149rRhHPsAf71kENH7p2Vbv44yqt1NVHU2sRB3SsIGXY/re7tNUc8/M/OQKnVK5qk0elO14/ORYOU15Wr0kSDRZr/Fn+lhogLFu6D8wDvLCRGRmsjuiqMImrwMlc+hUHRm9griVWCwz2DnF5q73z9nl8jTHR9mkuxQzs8mCcEhIbx6eJLIViufiq5BEVDMn5lLMVuhIVi84t1ememyEVHU2RabTUDcear1Fv5h6nVhLHHXvXy9AIncd50RCqvneJAI4hfVRGn4DUfHcXvFxWg2lHueVHuzJKw0NSWIqXRfmvV1nfJDRxdOzhAo6sl7o/Mt9WBVV3lHy80byXv9HXspuZogsHBiRk6ZcULzgt5VAVbA/on4SVijn4lVZZiRCf3o81tFPXZhMebrG0qL1Aq7663cNxxDf8Zj1QaD87Vlpn7v+SpbqWyu1LOEO4c5U9Fq+zggAhudtqMI2Dj8rWLu4BfcWELtoHMyg8HZdbi1yM9aKmogMz6yZX6Rmq3WLKhdpfxrl60926sCzWm2MqeIq1uwjvSMDYRfJFDTX8YSlPnzh/QePKiTDAayh0kLlI8SCZgvt18ghZXLphegXwViX/QfDlR6sDjZnZhAd2C9ktruzszpF+PpQzGvOcjuNtHmCsKilEVlucjTQWGan9JSMeZZC37FE3JXa18ayMRKu4EPjhA2hMUg9f8zb0x6IoStfTTUQh75CESfGtufoGkzaUgrVd8bny/R5DThQORULDgrdpxMRiuXG6nMEMyiWqbg6Kpq8yhT0XZZoIOvRx06nCV9iIcL4NPGbiFUYJKIoaDxB7DNCuokLPsW9k8ZPnB+KjF3Jq0IqtRXp+hjY8jl0LD9zXZzxAkExIgdsn2M34X/x0v064fAug8pet1hT4oJtQnD29RWHSBDmpkZFspgyKmc7ch1DD44rVZQnFSMuCW6NR2FgAg6mH9dU2qwOcLZqsB7aF4rxZpy9PkPZPqZBi3FidZZY4nUXjP5eMHhK0fRoO61t1B5WS83bzLLcfnJccKTUm5d8MaM2lpWaIfRJvpXm3F6tsXZb4hiHMlmOJqKWCVO3RGrGrEYD4fycvjShTKI+owZg631jnDEevUQuUoKLfYSIH1vyB7d7Il011a8rQXrlDOzUm/8W5RTh3rziwjkFTYuSBS1DU0IEqHEBQ+TjBAmQndltm0/A8ADVseq9msrSXZLdcnjDbQ1NAjbp44W06GXLTrTnk2uLIFXKf1D5R1O7wBskd9FtmLoex6uz6cemNpugEhKK2x/OzA5MvJWxy8Jwx0r61nqVL2iTTUOArc7rnCWP5cUptISyfPGsW1wYRGgDvwDehJnxPR+C1vqJU3KQMxyw2TinZznmWrbrhZyQ8C1acaLerGHyRR8zf7HJF/9h6Ium6dFgz4NNehnAjkRhoVvS9JjB4aKKQtVocw1/nlan6L023l6JdsI19KIiZTzdSbYRBBLL3hqy25+l8RNe32xoCxzf4UieCfHC1kIfQ8lglgx+0zasPJy9zOg6h4i3RPf22okT1EUS1uaBofJPtvKt7pNkL/iDELfRFuQmVDbDvnBhhzDd1kmRYjjdtqe8yE5M0EYfPCD9tSHODd9RfJ1QgAbqusoNqOx51HH2DrClmLgdrDnUgBdNsirCJSRngUDzHFveTjlbsokRSWXpC4MHcBHxtvhJC9LBk+P7P304XT5QxFKlc0q5ZE/IIeTE//GAf78qCfGW/pEp87UlPr1s8Jj6IPLR3a7BUcBZA3uYK0jo7bMomlXqZbKEoy23mnE7hxfEhAo+lHLjTIpb3KQCQDf5FKrSeIbfdAWaVPoF8ZNwqphqywtMzh55t6Chgg7XAr2PoqL/LoDRN5pQpnvdbP9ZD2p225WeUOVW9aW19y54x4Ftifa8kBeAtH9eVzlBl9nmomuINuV7wmFc1F6d82bygeojG1hrT1nD5r/f89LOhp5lm3N6Xqfsi6pUXs+x7AqzY0ZOJJwgngRvXMoVfdUJ7sohXa1FND6pBsorrdsTwRakbXD//vh9YZCThgT165L+dCLCmhBtZnbbhxSZghG9q9rmKfz/KSUX5dt2lYu35E3ADUsNpeaX+psw5Qj0f2xVl1QHj1huLXCmYx1C0Au2QTg4vYxPATYikQSkb1D6MTAIxXcJ6uAo1PP31cfTqc9VfPdlUgp0gR91EW8pKrBhQpv+l7F7Ox5V6lrL6+H5WQriQipXMrgSeNH/wk7HiV4O0w+xP0fhNe1WW4gPBbpv71kDBKZXgAGPb7Kaf2bwsGNfdi3vC9AZeG89r54P/O/BnuRh/8G2Ut9rBpNbffJHqvhoc1gk0W5kVSNS/xRw+4sGYpBWir8si3G+AL0xAYSUYioKKF2bZODHURBrisepATQvoN2iJmGq0WTOHzHFc5MP7PL05xVKuU5lt/viFct7d1M8aL/brhYKdCY5yUOgLcqzU+aU3o2PdhMO9tKM65NgxXHmejgFEuE2bpOf79NppiinbFDdwBQj7EwPxsbM6J/4NDRyQE60CtJhcoYZwLH4pGjTcNhM2TD9aIoeX3AVgG989F0v8Kgr5bdoE9RpXEtL9jHOcTEUUK2+Pfqhoqb3t1BqsjeXa04C7ew2xzL1kvUYiUFCNiCq6GW7z0ndIr5aENrnObcq7Ru+EsLPw86m4wdFJcXzVx7dWBfik02ZQjbdtvMRnTIaN"}};</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const te=new TextEncoder(), td=new TextDecoder();
+const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const u2b=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+const FILE='attendance.json';
+const SESS={morning:{t:'Morning',s:'before departure'},evening:{t:'End of day',s:'before leaving'}};
+const STAGES=['Waiting','In room','Competing','Finished'];
+const QUICK=['Bus left school','Arrived at venue','All teams in their rooms','Competition started','Lunch break','Results announced','Heading back','Arrived back at school'];
+const ICON_WA='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>';
+const ICON_CALL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+
+let KEY=null,ME=null,NAME='',ADMIN=false,ROSTER=[],TEAMS=[],TOKEN=null;
+let S=empty(),SHA=null,ETAG=null,ver=0,savedVer=0,saving=false,lastSync=0,syncErr='',saveTimer=null,pollTimer=null;
+let tab='att',session=defaultSession(),filter='all';
+
+function empty(){return{att:{morning:{},evening:{}},teams:{},feed:[],updated:0,by:''}}
+function norm(o){const e=empty();o=o||{};return{att:{morning:(o.att&&o.att.morning)||{},evening:(o.att&&o.att.evening)||{}},teams:o.teams||{},feed:o.feed||[],updated:o.updated||0,by:o.by||''}}
+function defaultSession(){return new Date().getHours()>=13?'evening':'morning'}
+const dirty=()=>ver!==savedVer;
+
+async function aesDec(k,iv,ct){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(iv)},k,b2u(ct)))}
+async function aesEnc(k,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes);return{iv:u2b(iv),ct:u2b(ct)}}
+const encState=st=>aesEnc(KEY,te.encode(JSON.stringify(st)));
+const decState=async p=>norm(JSON.parse(td.decode(await aesDec(KEY,p.iv,p.ct))));
+
+function ask(m){return new Promise(r=>{$('#dmsg').textContent=m;$('#dlg').classList.remove('hidden');const done=v=>{$('#dlg').classList.add('hidden');r(v)};$('#dyes').onclick=()=>done(true);$('#dno').onclick=()=>done(false)})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- auth ---------- */
+$('#lform').addEventListener('submit',async e=>{
+  e.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
+  $('#lerr').textContent='';$('#lbtn').disabled=true;$('#lbtn').textContent='Signing in…';
+  try{
+    const rec=CFG.users[u];if(!rec)throw 0;
+    const base=await crypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveKey']);
+    const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(rec.salt),iterations:CFG.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const raw=await aesDec(kek,rec.iv,rec.wk);
+    if($('#lr').checked)LS.set('ff_sess',JSON.stringify({u,k:u2b(raw)}));
+    $('#lp').value='';await start(u,raw);
+  }catch(err){$('#lerr').textContent='Wrong username or password.'}
+  $('#lbtn').disabled=false;$('#lbtn').textContent='Sign in';
+});
+$('#logout').onclick=async()=>{if(ADMIN&&dirty()&&!await ask('Some changes are not synced yet. Sign out anyway?'))return;LS.del('ff_sess');location.reload()};
+$('#refresh').onclick=()=>{pull(true);toast('Refreshing…')};
+
+async function start(u,raw){
+  const rec=CFG.users[u];
+  KEY=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  ME=u;NAME=rec.name;ADMIN=rec.role==='admin';
+  ROSTER=JSON.parse(td.decode(await aesDec(KEY,CFG.roster.iv,CFG.roster.ct)));
+  TEAMS=[];ROSTER.forEach(s=>{if(!TEAMS.find(t=>t.name===s.team))TEAMS.push({name:s.team,course:s.course,track:s.track})});
+  $('#hello').textContent=`Signed in as ${NAME} · ${ADMIN?'can edit':'view only'}`;
+  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!ADMIN));
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  if(ADMIN){const t=LS.get('ff_tok');if(t){try{TOKEN=td.decode(await aesDec(KEY,...Object.values(JSON.parse(t))))}catch(e){}}}
+  const pend=ADMIN&&LS.get('ff_pending');
+  if(pend){try{S=await decState(JSON.parse(pend));ver++;render();push()}catch(e){LS.del('ff_pending')}}
+  render();await pull(true);
+  clearInterval(pollTimer);pollTimer=setInterval(()=>pull(),ADMIN?60000:30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+}
+(async()=>{const s=LS.get('ff_sess');if(s){try{const o=JSON.parse(s);if(CFG.users[o.u])await start(o.u,b2u(o.k))}catch(e){LS.del('ff_sess')}}})();
+
+/* ---------- storage (GitHub or this device) ---------- */
+function repo(){
+  const o=LS.get('ff_owner'),r=LS.get('ff_repo');if(o&&r)return{owner:o,repo:r};
+  const h=location.hostname;
+  if(h.endsWith('.github.io')){const owner=h.split('.')[0];const seg=location.pathname.split('/').filter(Boolean)[0];return{owner,repo:seg&&!seg.includes('.')?seg:h}}
+  return null;
+}
+const api=R=>`https://api.github.com/repos/${R.owner}/${R.repo}/contents/${FILE}`;
+function hdr(){const h={'Accept':'application/vnd.github+json'};if(TOKEN)h.Authorization='Bearer '+TOKEN;return h}
+
+async function pull(force){
+  const R=repo();
+  if(!R){if(!dirty()){const l=LS.get('ff_local');if(l){try{S=await decState(JSON.parse(l))}catch(e){}}}lastSync=Date.now();syncErr='';render();return}
+  if(dirty())return;
+  const h=hdr();if(ETAG&&!force)h['If-None-Match']=ETAG;
+  try{
+    const res=await fetch(api(R)+'?t='+(force?Date.now():''),{headers:h,cache:'no-store'});
+    if(res.status===304){lastSync=Date.now();syncErr='';status();return}
+    if(res.status===404){SHA=null;ETAG=null;if(!dirty())S=empty()}
+    else if(!res.ok)throw new Error(res.status===403?'GitHub limit reached – try again in a bit':'GitHub error '+res.status);
+    else{ETAG=res.headers.get('ETag');const j=await res.json();SHA=j.sha;const p=JSON.parse(atob(j.content.replace(/\s/g,'')));if(!dirty())S=await decState(p)}
+    lastSync=Date.now();syncErr='';render();
+  }catch(e){syncErr=e.message&&e.message.startsWith('GitHub')?e.message:'Offline – showing last loaded data';status()}
+}
+
+function changed(){
+  S.updated=Date.now();S.by=NAME;ver++;render();
+  encState(S).then(p=>LS.set('ff_pending',JSON.stringify(p)));
+  clearTimeout(saveTimer);saveTimer=setTimeout(push,1000);
+}
+async function push(){
+  if(saving){clearTimeout(saveTimer);saveTimer=setTimeout(push,1200);return}
+  const v=ver,R=repo(),payload=await encState(S);
+  if(!R){LS.set('ff_local',JSON.stringify(payload));savedVer=v;LS.del('ff_pending');lastSync=Date.now();syncErr='';status();return}
+  if(!TOKEN){syncErr='Not synced – add your GitHub token in Settings';status();return}
+  saving=true;status();
+  try{
+    let ok=false;
+    for(let i=0;i<2&&!ok;i++){
+      const body={message:`Update by ${NAME}`,content:btoa(JSON.stringify(payload))};if(SHA)body.sha=SHA;
+      const res=await fetch(api(R),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(res.ok){const j=await res.json();SHA=j.content.sha;ETAG=null;ok=true;break}
+      if(res.status===409||res.status===422){const g=await fetch(api(R)+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});SHA=g.ok?(await g.json()).sha:null;continue}
+      if(res.status===401||res.status===403)throw new Error('GitHub token rejected – check Settings');
+      throw new Error('GitHub error '+res.status);
+    }
+    if(!ok)throw new Error('GitHub error – will retry');
+    savedVer=v;lastSync=Date.now();syncErr='';if(!dirty())LS.del('ff_pending');
+  }catch(e){syncErr=e.message&&e.message.startsWith('GitHub')?e.message:'Offline – will retry automatically';clearTimeout(saveTimer);saveTimer=setTimeout(push,15000)}
+  saving=false;status();
+  if(dirty()&&!syncErr){clearTimeout(saveTimer);saveTimer=setTimeout(push,800)}
+}
+
+function status(){
+  const d=$('#sdot'),t=$('#stext'),R=repo();d.className='dot';
+  if(saving){d.classList.add('busy');t.textContent='Saving…';return}
+  if(syncErr){d.classList.add('err');t.textContent=syncErr;return}
+  if(ADMIN&&dirty()){d.classList.add('busy');t.textContent='Waiting to save…';return}
+  const upd=S.updated?`Last update ${hm(S.updated)}${S.by?' by '+S.by:''}`:'No updates yet today';
+  if(!R){t.textContent='Preview mode (saved on this phone only) · '+upd;return}
+  d.classList.add('ok');t.textContent=upd+' · checked '+hm(lastSync);
+}
+
+/* ---------- render ---------- */
+function counts(sess,list){const a=S.att[sess],c={p:0,l:0,a:0,u:0};(list||ROSTER).forEach(s=>{const v=a[s.id];c[v?v.s:'u']++});return c}
+function render(){status();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const m=$('#main');
+  m.innerHTML=tab==='att'?vAtt():tab==='teams'?vTeams():tab==='feed'?vFeed():vSet();
+}
+function vAtt(){
+  const c=counts(session),N=ROSTER.length,a=S.att[session];
+  const here=c.p+c.l;
+  let h=`<div class="seg">${Object.entries(SESS).map(([k,v])=>`<button data-act="sess" data-v="${k}" class="${k===session?'on':''}">${v.t}<small>${v.s}</small></button>`).join('')}</div>`;
+  h+=`<div class="card"><div class="sum"><div class="big">${here}<span> / ${N} here</span></div></div>
+  <div class="pills"><span class="pill ok">${c.p} present</span><span class="pill late">${c.l} late</span><span class="pill bad">${c.a} absent</span><span class="pill">${c.u} not marked</span></div>
+  <div class="bar"><i style="width:${c.p/N*100}%;background:var(--ok)"></i><i style="width:${c.l/N*100}%;background:var(--late)"></i><i style="width:${c.a/N*100}%;background:var(--bad)"></i></div>
+  ${ADMIN?`<div class="actions"><button class="btn sm" data-act="allp">Mark the rest present</button><button class="btn sm ghost" data-act="clear">Clear this list</button></div>`:''}</div>`;
+  h+=`<div class="chips"><button class="chip ${filter==='all'?'on':''}" data-act="filter" data-v="all">Everyone</button><button class="chip ${filter==='miss'?'on':''}" data-act="filter" data-v="miss">Not here yet (${c.a+c.u})</button></div>`;
+  let any=false;
+  TEAMS.forEach(t=>{
+    const mem=ROSTER.filter(s=>s.team===t.name);
+    const shown=mem.filter(s=>filter==='all'||!a[s.id]||a[s.id].s==='a');if(!shown.length)return;any=true;
+    const tc=counts(session,mem);
+    h+=`<div class="card"><div class="thead"><div><b>${esc(t.name)}</b> <small>${esc(t.track)}</small></div><span class="tcount">${tc.p+tc.l}/${mem.length}</span></div>`;
+    shown.forEach(s=>{const v=a[s.id],st=v?v.s:'';
+      h+=`<div class="row"><div class="who"><b>${esc(s.name)}</b><small>${v?({p:'Present',l:'Late',a:'Absent'})[st]+' · '+hm(v.t):'Not marked'}</small></div>`;
+      if(ADMIN){h+=`<div class="st">${['p','l','a'].map(x=>`<button class="${x} ${st===x?'on':''}" data-act="mark" data-id="${s.id}" data-v="${x}" aria-label="${({p:'Present',l:'Late',a:'Absent'})[x]}">${({p:'✓',l:'Late',a:'✕'})[x]}</button>`).join('')}</div>
+        <div class="contact"><a class="wa" href="https://wa.me/${s.wa}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(s.name)}">${ICON_WA}</a></div>`}
+      else h+=`<span class="badge ${st}">${st?({p:'Present',l:'Late',a:'Absent'})[st]:'—'}</span>`;
+      h+='</div>'});
+    h+='</div>'});
+  if(!any)h+=`<div class="card empty">Everyone is here 🎉</div>`;
+  return h;
+}
+function vTeams(){
+  let h='';
+  TEAMS.forEach(t=>{const mem=ROSTER.filter(s=>s.team===t.name),ts=S.teams[t.name]||{},m=counts('morning',mem),e=counts('evening',mem);
+    h+=`<div class="card"><div class="thead"><div><b>${esc(t.name)}</b> <small>${esc(t.track)}</small></div><span class="badge ${ts.stage==='Finished'?'p':''}">${esc(ts.stage||'Waiting')}</span></div>
+    <div class="members">${mem.map(s=>esc(s.name)).join(' · ')}</div>
+    <div class="mini"><div>Morning<b>${m.p+m.l}/${mem.length}</b></div><div>End of day<b>${e.p+e.l}/${mem.length}</b></div></div>`;
+    if(ADMIN){h+=`<div class="stages">${STAGES.map(s=>`<button class="stage ${(ts.stage||'Waiting')===s?'on':''}" data-act="stage" data-team="${esc(t.name)}" data-v="${s}">${s}</button>`).join('')}</div>
+      <input class="inp" data-act="room" data-team="${esc(t.name)}" placeholder="Room / location (e.g. Room B12)" value="${esc(ts.room||'')}" style="margin-bottom:8px">
+      <input class="inp" data-act="result" data-team="${esc(t.name)}" placeholder="Result / score (e.g. 2nd place)" value="${esc(ts.result||'')}">`}
+    else{h+=`${ts.room?`<p class="note">📍 ${esc(ts.room)}</p>`:''}${ts.result?`<p class="note">🏆 ${esc(ts.result)}</p>`:''}`}
+    h+='</div>'});
+  return h;
+}
+function vFeed(){
+  let h='';
+  if(ADMIN)h+=`<div class="card"><h3>Post an update for Rayan</h3><textarea class="inp" id="ftext" placeholder="e.g. Charbel's mom picking him up at 3"></textarea>
+    <div class="chips" style="margin-top:8px">${QUICK.map(q=>`<button class="chip" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <button class="btn full" data-act="post">Post update</button></div>`;
+  const f=[...S.feed].sort((a,b)=>b.t-a.t);
+  h+=`<div class="card">${f.length?f.map(p=>`<div class="post"><time>${hm(p.t)}</time><div>${esc(p.text)}<small>${esc(p.by||'')}</small></div>${ADMIN?`<button class="x" data-act="del" data-v="${p.t}" aria-label="Delete">×</button>`:''}</div>`).join(''):'<div class="empty">No updates yet.</div>'}</div>`;
+  return h;
+}
+function vSet(){
+  const R=repo();
+  return `<div class="card"><h3>Sync with GitHub</h3>
+  ${R?`<p class="note">Saving to <b>${esc(R.owner)}/${esc(R.repo)}</b> → ${FILE}</p>`:`<div class="banner">Preview mode: changes are saved on this phone only. Once the site is on GitHub Pages, the repo is detected automatically.</div>`}
+  <label class="field" style="margin-top:10px"><span>GitHub token (fine-grained, this repo only, Contents: read &amp; write)</span><input class="inp" id="tok" type="password" placeholder="${TOKEN?'•••••••• saved — paste to replace':'github_pat_…'}"></label>
+  <div class="actions"><button class="btn sm" data-act="savetok">Save token</button>${TOKEN?'<button class="btn sm ghost" data-act="deltok">Remove token</button>':''}</div>
+  <p class="note">The token is stored encrypted on this phone only. Rayan doesn't need one.</p></div>
+  <div class="card"><h3>Advanced: repo override</h3><p class="note">Only needed if the site isn't hosted at <i>username</i>.github.io/<i>repo</i>.</p>
+  <div style="display:flex;gap:8px;margin-top:8px"><input class="inp" id="own" placeholder="owner" value="${esc(LS.get('ff_owner')||'')}"><input class="inp" id="rep" placeholder="repo" value="${esc(LS.get('ff_repo')||'')}"></div>
+  <div class="actions"><button class="btn sm ghost" data-act="saverepo">Save</button></div></div>
+  <div class="card"><h3>New competition day</h3><p class="note">Clears both attendance lists, team statuses and updates.</p>
+  <div class="actions"><button class="btn sm danger" data-act="reset">Start a new day</button></div></div>`;
+}
+
+/* ---------- actions ---------- */
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;render();window.scrollTo(0,0)});
+$('#main').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,v=b.dataset.v;
+  if(act==='sess'){session=v;render();return}
+  if(act==='filter'){filter=v;render();return}
+  if(!ADMIN)return;
+  const a=S.att[session];
+  if(act==='mark'){const id=b.dataset.id;if(a[id]&&a[id].s===v)delete a[id];else a[id]={s:v,t:Date.now()};changed()}
+  else if(act==='allp'){let n=0;ROSTER.forEach(s=>{if(!a[s.id]){a[s.id]={s:'p',t:Date.now()};n++}});n?changed():toast('Everyone is already marked')}
+  else if(act==='clear'){if(await ask(`Clear the ${SESS[session].t.toLowerCase()} list?`)){S.att[session]={};changed()}}
+  else if(act==='stage'){const t=b.dataset.team;S.teams[t]={...(S.teams[t]||{}),stage:v};changed()}
+  else if(act==='quick'){$('#ftext').value=v;$('#ftext').focus()}
+  else if(act==='post'){const x=$('#ftext').value.trim();if(!x)return;S.feed.push({t:Date.now(),text:x,by:NAME});changed();toast('Posted')}
+  else if(act==='del'){if(await ask('Delete this update?')){S.feed=S.feed.filter(p=>String(p.t)!==v);changed()}}
+  else if(act==='savetok'){const t=$('#tok').value.trim();if(!t)return;TOKEN=t;LS.set('ff_tok',JSON.stringify(await aesEnc(KEY,te.encode(t))));toast('Token saved – syncing…');syncErr='';render();
+    if(dirty())push();else pull(true)}
+  else if(act==='deltok'){TOKEN=null;LS.del('ff_tok');render()}
+  else if(act==='saverepo'){const o=$('#own').value.trim(),r=$('#rep').value.trim();if(o&&r){LS.set('ff_owner',o);LS.set('ff_repo',r)}else{LS.del('ff_owner');LS.del('ff_repo')}SHA=null;ETAG=null;toast('Saved');pull(true)}
+  else if(act==='reset'){if(await ask('Start a new day? This clears attendance, team statuses and updates for both of you.')){S=empty();changed();tab='att';render()}}
+});
+$('#main').addEventListener('change',e=>{
+  const i=e.target;if(!ADMIN||!i.dataset||!['room','result'].includes(i.dataset.act))return;
+  const t=i.dataset.team;S.teams[t]={...(S.teams[t]||{}),[i.dataset.act]:i.value.trim()};changed();
+});
+})();
+</script>
+</body>
+</html>
